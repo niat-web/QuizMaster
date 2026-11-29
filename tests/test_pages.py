@@ -8,4 +8,12 @@ def test_how_to_play_page(client):
 def test_how_to_play_link_on_home(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"/how_to_play" in response.data
+    assert b"/how-to-play" in response.data
+
+
+def test_existing_navigation_links_remain_on_home(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b'href="/">Quizzes</a>' in response.data
+    assert b'href="/how-to-play">How to Play</a>' in response.data
+    assert b'href="/leaderboard">Leaderboard</a>' in response.data
