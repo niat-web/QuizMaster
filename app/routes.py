@@ -29,6 +29,10 @@ def get_text(data, field):
 def index():
     return render_template("index.html")
 
+@pages.route("/how-to-play")
+def how_to_play():
+    return render_template("how_to_play.html")
+
 
 @pages.route("/quiz/<int:quiz_id>")
 def quiz_page(quiz_id):
