@@ -25,7 +25,7 @@ if (saved === null) {
     document.getElementById("leaderboard-link").href =
         "/leaderboard?quiz=" + result.quiz_id;
 
-    document.getElementById("history-link").href = "/history";
+    document.getElementById("history-link").href = "/history?name=" + encodeURIComponent(result.player_name);
 
     const wrongAnswers = result.wrong_answers || [];
 
