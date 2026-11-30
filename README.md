@@ -12,6 +12,9 @@ This project is made for students who want to practice open source
 contributions. The code is small and simple, and there are many small
 improvements waiting to be done as issues.
 
+For a map of the application components and the quiz submission flow, see the
+[architecture overview](docs/architecture.md).
+
 ## Tech used
 
 - Python 3.11+ with Flask and Flask-SQLAlchemy
