@@ -1,5 +1,6 @@
 from app import create_app, db
 from app.models import Quiz
+from app.seed import SAMPLE_QUIZZES
 
 
 def test_database_url_env_var(monkeypatch):
@@ -55,3 +56,31 @@ def test_load_seed_data_true_and_false():
         assert Quiz.query.count() == 0
         db.session.remove()
         db.drop_all()
+
+
+def test_science_seed_replaces_duplicate_with_chlorophyll_question():
+    science_quiz = next(
+        quiz for quiz in SAMPLE_QUIZZES if quiz["title"] == "Science"
+    )
+    questions = science_quiz["questions"]
+    chlorophyll_questions = [
+        question for question in questions
+        if not isinstance(question, dict)
+        and question[0] == "Which cell organelle contains chlorophyll?"
+    ]
+
+    assert not any(
+        not isinstance(question, dict)
+        and question[0] == "Which blood cells fight infections in the human body?"
+        for question in questions
+    )
+    assert chlorophyll_questions == [
+        (
+            "Which cell organelle contains chlorophyll?",
+            "Nucleus",
+            "Chloroplast",
+            "Mitochondria",
+            "Ribosome",
+            "B",
+        )
+    ]
