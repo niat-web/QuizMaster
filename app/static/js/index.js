@@ -87,3 +87,32 @@ async function loadQuizzes() {
 }
 
 loadQuizzes();
+
+const mixedForm = document.getElementById("mixed-quiz-form");
+if (mixedForm) {
+    mixedForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const count = Number(document.getElementById("mixed-count").value);
+        const category = document.getElementById("mixed-category").value;
+        const difficulty = document.getElementById("mixed-difficulty").value;
+
+        const body = { count: count };
+        if (category) body.category = category;
+        if (difficulty) body.difficulty = difficulty;
+
+        const response = await fetch("/api/quizzes/mixed", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+            alert(result.error || "Could not generate mixed quiz.");
+            return;
+        }
+
+        window.location.href = "/quiz/" + result.id;
+    });
+}
+

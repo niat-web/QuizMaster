@@ -1,3 +1,6 @@
+import pytest
+
+
 def create_quiz(client, title="Test Quiz", difficulty="easy", category="General"):
     response = client.post("/api/quizzes", json={
         "title": title,
@@ -411,6 +414,78 @@ def test_stats(client):
     assert stats["total_quizzes"] == 1
     assert stats["total_attempts"] == 1
     assert stats["quizzes"][0]["average_score"] == 1
+
+
+def test_create_mixed_quiz_with_requested_count_and_submit(client):
+    first_quiz_id = create_quiz(
+        client, title="Q1", difficulty="easy", category="Programming"
+    )
+    second_quiz_id = create_quiz(
+        client, title="Q2", difficulty="easy", category="Programming"
+    )
+    for _ in range(2):
+        add_question(client, first_quiz_id, "B")
+    for _ in range(3):
+        add_question(client, second_quiz_id, "B")
+
+    response = client.post("/api/quizzes/mixed", json={
+        "count": 5,
+        "category": "Programming",
+        "difficulty": "easy",
+    })
+    assert response.status_code == 201
+    data = response.get_json()
+    assert "Random" in data["title"]
+    assert len(data["questions"]) == 5
+    assert all("correct_option" not in question for question in data["questions"])
+
+    answers = {str(question["id"]): "B" for question in data["questions"]}
+    submit_response = client.post(f"/api/quizzes/{data['id']}/submit", json={
+        "player_name": "Asha",
+        "answers": answers,
+    })
+    assert submit_response.status_code == 200
+    assert submit_response.get_json()["score"] == 5
+
+
+@pytest.mark.parametrize("count", [0, -1, 1.5, "5", True, None])
+def test_create_mixed_quiz_rejects_invalid_count(client, count):
+    response = client.post("/api/quizzes/mixed", json={"count": count})
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "count must be a positive integer"}
+
+
+def test_create_mixed_quiz_rejects_count_larger_than_pool(client):
+    quiz_id = create_quiz(client)
+    add_question(client, quiz_id)
+
+    response = client.post("/api/quizzes/mixed", json={"count": 2})
+    assert response.status_code == 400
+    assert response.get_json() == {
+        "error": "Only 1 questions match the selected criteria"
+    }
+
+
+def test_create_mixed_quiz_rejects_unknown_category(client):
+    response = client.post("/api/quizzes/mixed", json={
+        "count": 1,
+        "category": "NonExistent",
+    })
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "No questions found matching criteria"}
+
+
+def test_generated_quiz_hidden_from_quiz_list(client):
+    quiz_id = create_quiz(client, title="Normal Quiz")
+    add_question(client, quiz_id, "B")
+
+    response = client.post("/api/quizzes/mixed", json={"count": 1})
+    assert response.status_code == 201
+
+    quizzes = client.get("/api/quizzes").get_json()
+    titles = [q["title"] for q in quizzes]
+    assert "Normal Quiz" in titles
+    assert all("Random" not in t for t in titles)
 
 
 def test_player_attempts_empty_name(client):

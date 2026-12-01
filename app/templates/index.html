@@ -3,6 +3,39 @@
 
 {% block content %}
 <h1>Choose a quiz</h1>
+
+<div class="card mixed-quiz-card">
+    <h2>Generate Mixed Quiz</h2>
+    <p>Create a quiz from random questions across categories and difficulties.</p>
+    <form id="mixed-quiz-form" class="mixed-quiz-form">
+        <div>
+            <label for="mixed-count">Questions</label>
+            <input id="mixed-count" type="number" min="1" required value="5">
+        </div>
+        <div>
+            <label for="mixed-category">Category</label>
+            <select id="mixed-category">
+                <option value="">All Categories</option>
+                <option value="Programming">Programming</option>
+                <option value="General">General</option>
+                <option value="Science">Science</option>
+            </select>
+        </div>
+        <div>
+            <label for="mixed-difficulty">Difficulty</label>
+            <select id="mixed-difficulty">
+                <option value="">All Difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+        <div class="mixed-quiz-submit">
+            <button type="submit" class="button">Create &amp; Start Mixed Quiz</button>
+        </div>
+    </form>
+</div>
+
 <p id="message"></p>
 <input id="search-input" type="text" placeholder="Search quizzes by title..." aria-label="Search quizzes">
 <p id="no-results" hidden>No quizzes found.</p>

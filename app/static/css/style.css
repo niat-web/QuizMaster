@@ -202,3 +202,39 @@ td {
     margin: 16px 0 24px;
 }
 
+.mixed-quiz-card {
+    margin-bottom: 2rem;
+}
+
+.mixed-quiz-form {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.mixed-quiz-form label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.mixed-quiz-form input[type="number"] {
+    width: 5rem;
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.mixed-quiz-form select {
+    width: auto;
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.mixed-quiz-form .mixed-quiz-submit {
+    align-self: flex-end;
+}
+

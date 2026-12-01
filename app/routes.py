@@ -1,3 +1,5 @@
+import random
+
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from app import db, limiter
@@ -61,6 +63,67 @@ def history_page():
     return render_template("history.html")
 
 
+@api.route("/quizzes/mixed", methods=["POST"])
+def create_mixed_quiz():
+    data = request.get_json(silent=True) or {}
+    category = get_text(data, "category")
+    difficulty = get_text(data, "difficulty")
+    count = data.get("count")
+
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        return error("count must be a positive integer", 400)
+
+    query = Question.query.join(Quiz)
+    if category:
+        query = query.filter(Quiz.category == category)
+    if difficulty:
+        query = query.filter(Quiz.difficulty == difficulty)
+
+    questions = query.all()
+    if not questions:
+        return error("No questions found matching criteria", 400)
+    if count > len(questions):
+        return error(
+            f"Only {len(questions)} questions match the selected criteria", 400
+        )
+
+    selected_questions = random.sample(questions, count)
+
+    cat_label = category if category else "Mixed"
+    diff_label = f" ({difficulty})" if difficulty else ""
+    title = f"Random {cat_label} Quiz{diff_label}"
+    description = f"A dynamically generated quiz with {count} random questions."
+
+    quiz = Quiz(
+        title=title,
+        description=description,
+        category=cat_label,
+        difficulty=difficulty if difficulty else "mixed",
+        is_generated=True,
+    )
+    db.session.add(quiz)
+    db.session.flush()
+
+    for q in selected_questions:
+        new_q = Question(
+            quiz_id=quiz.id,
+            text=q.text,
+            question_type=q.question_type,
+            option_a=q.option_a,
+            option_b=q.option_b,
+            option_c=q.option_c,
+            option_d=q.option_d,
+            correct_option=q.correct_option,
+        )
+        db.session.add(new_q)
+
+    db.session.commit()
+
+    resp_data = quiz.to_dict()
+    resp_data["questions"] = [q.to_dict() for q in quiz.questions]
+    return jsonify(resp_data), 201
+
+
 @api.route("/quizzes")
 def list_quizzes():
     category = request.args.get("category")
@@ -82,6 +145,8 @@ def list_quizzes():
         question_counts,
         Quiz.id == question_counts.c.quiz_id,
     )
+
+    query = query.filter(Quiz.is_generated == False)  # noqa: E712
 
     if category:
         query = query.filter(Quiz.category == category)
@@ -311,5 +376,3 @@ def player_attempts(player_name):
         .all()
     )
     return jsonify([attempt.to_dict() for attempt in attempts])
-
-

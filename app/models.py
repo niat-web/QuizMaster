@@ -13,6 +13,7 @@ class Quiz(db.Model):
     description = db.Column(db.String(255), default="")
     category = db.Column(db.String(50), default="General")
     difficulty = db.Column(db.String(10), default="easy")
+    is_generated = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     created_at = db.Column(db.DateTime, default=utc_now)
 
     questions = db.relationship(
