@@ -111,6 +111,9 @@ def create_quiz():
     difficulty = get_text(data, "difficulty") or "easy"
     if not title:
         return error("Title is required", 400)
+    if len(title) > 100:
+        return error("Title must be 100 characters or fewer", 400)
+
     if difficulty not in DIFFICULTIES:
         return error("Difficulty must be easy, medium or hard", 400)
 

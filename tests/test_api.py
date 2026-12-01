@@ -40,6 +40,24 @@ def test_create_quiz(client):
     assert data["difficulty"] == "easy"
 
 
+def test_create_quiz_title_too_long(client):
+    title = "A" * 101
+    response = client.post("/api/quizzes", json={"title": title})
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "Title must be 100 characters or fewer"
+    )
+
+
+def test_create_quiz_title_max_length(client):
+    title = "A" * 100
+    response = client.post("/api/quizzes", json={"title": title})
+
+    assert response.status_code == 201
+    assert response.get_json()["title"] == title
+
+
 def test_create_quiz_empty_title(client):
     response = client.post("/api/quizzes", json={"title": "  "})
     assert response.status_code == 400
