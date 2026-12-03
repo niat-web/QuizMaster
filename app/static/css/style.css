@@ -58,6 +58,18 @@ main {
     padding: 20px;
 }
 
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .quiz-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -153,6 +165,11 @@ td {
     padding: 8px;
     border: 1px solid #ddd;
     text-align: left;
+}
+
+#leaderboard-table tbody th,
+#history-table tbody th {
+    font-weight: normal;
 }
 
 .big-score {

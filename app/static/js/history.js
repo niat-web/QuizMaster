@@ -10,6 +10,13 @@ function addCell(row, text) {
     row.appendChild(cell);
 }
 
+function addRowHeader(row, text) {
+    const cell = document.createElement("th");
+    cell.scope = "row";
+    cell.textContent = text;
+    row.appendChild(cell);
+}
+
 function formatDate(isoString) {
     if (!isoString) {
         return "";
@@ -49,7 +56,7 @@ async function loadHistory(name) {
 
         attempts.forEach(function (attempt) {
             const row = document.createElement("tr");
-            addCell(row, attempt.quiz_title || ("Quiz " + attempt.quiz_id));
+            addRowHeader(row, attempt.quiz_title || ("Quiz " + attempt.quiz_id));
             addCell(row, attempt.score + " / " + attempt.total_questions);
             addCell(row, attempt.time_taken_seconds);
             addCell(row, formatDate(attempt.created_at));

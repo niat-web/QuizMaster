@@ -8,6 +8,13 @@ function addCell(row, text) {
     row.appendChild(cell);
 }
 
+function addRowHeader(row, text) {
+    const cell = document.createElement("th");
+    cell.scope = "row";
+    cell.textContent = text;
+    row.appendChild(cell);
+}
+
 async function loadLeaderboard() {
     tableBody.innerHTML = "";
     message.textContent = "";
@@ -22,7 +29,7 @@ async function loadLeaderboard() {
     }
     attempts.forEach(function (attempt, index) {
         const row = document.createElement("tr");
-        addCell(row, index + 1);
+        addRowHeader(row, index + 1);
         addCell(row, attempt.player_name);
         addCell(row, attempt.score + " / " + attempt.total_questions);
         addCell(row, attempt.time_taken_seconds);
