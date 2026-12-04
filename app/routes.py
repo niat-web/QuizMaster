@@ -51,6 +51,23 @@ def not_found(e):
     return render_template("404.html"), 404
 
 
+@pages.app_errorhandler(405)
+def method_not_allowed(e):
+    if request.path.startswith("/api/"):
+        response, status = error("Method not allowed", 405)
+        # Keep the Allow header so clients know which methods work
+        response.headers["Allow"] = ", ".join(e.valid_methods or [])
+        return response, status
+    return e
+
+
+@pages.app_errorhandler(500)
+def server_error(e):
+    if request.path.startswith("/api/"):
+        return error("Internal server error", 500)
+    return e
+
+
 @pages.route("/create")
 def create_page():
     return render_template("create.html")
