@@ -6,6 +6,9 @@ def test_home_page(client):
 def test_quiz_page(client):
     response = client.get("/quiz/1")
     assert response.status_code == 200
+    assert b'aria-live="polite"' in response.data
+    assert b'aria-atomic="true"' in response.data
+    assert b'tabindex="-1"' in response.data
 
 
 def test_result_page(client):
