@@ -3,6 +3,10 @@ const quizList = document.getElementById("quiz-list");
 const message = document.getElementById("message");
 const searchInput = document.getElementById("search-input");
 const noResults = document.getElementById("no-results");
+const categoryFilter = document.getElementById("category-filter");
+const difficultyFilter = document.getElementById("difficulty-filter");
+
+let categoriesLoaded = false;
 
 function addLine(parent, tag, text, className) {
     const element = document.createElement(tag);
@@ -11,6 +15,23 @@ function addLine(parent, tag, text, className) {
         element.className = className;
     }
     parent.appendChild(element);
+}
+
+function populateCategories(quizzes) {
+    if (!categoryFilter || categoriesLoaded) {
+        return;
+    }
+    const categories = [...new Set(
+        quizzes.map(function (quiz) { return quiz.category; }).filter(Boolean)
+    )].sort();
+
+    categories.forEach(function (category) {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+    });
+    categoriesLoaded = true;
 }
 
 function showQuiz(quiz) {
@@ -35,8 +56,11 @@ function filterQuizzes() {
     if (!searchInput) {
         return;
     }
-    const query = searchInput.value.trim().toLowerCase();
     const cards = quizList.querySelectorAll(".card");
+    if (cards.length === 0) {
+        return;
+    }
+    const query = searchInput.value.trim().toLowerCase();
     let visibleCount = 0;
 
     cards.forEach(function (card) {
@@ -50,11 +74,7 @@ function filterQuizzes() {
     });
 
     if (noResults) {
-        if (cards.length > 0 && query !== "" && visibleCount === 0) {
-            noResults.hidden = false;
-        } else {
-            noResults.hidden = true;
-        }
+        noResults.hidden = !(query !== "" && visibleCount === 0);
     }
 }
 
@@ -62,11 +82,36 @@ if (searchInput) {
     searchInput.addEventListener("input", filterQuizzes);
 }
 
+if (categoryFilter) {
+    categoryFilter.addEventListener("change", loadQuizzes);
+}
+
+if (difficultyFilter) {
+    difficultyFilter.addEventListener("change", loadQuizzes);
+}
+
 async function loadQuizzes() {
     message.textContent = "Loading quizzes...";
+    if (noResults) {
+        noResults.hidden = true;
+    }
+
+    const params = new URLSearchParams();
+    const selectedCategory = categoryFilter ? categoryFilter.value : "";
+    const selectedDifficulty = difficultyFilter ? difficultyFilter.value : "";
+
+    if (selectedCategory) {
+        params.set("category", selectedCategory);
+    }
+    if (selectedDifficulty) {
+        params.set("difficulty", selectedDifficulty);
+    }
+
+    const queryString = params.toString();
+    const url = queryString ? `/api/quizzes?${queryString}` : "/api/quizzes";
 
     try {
-        const response = await fetch("/api/quizzes");
+        const response = await fetch(url);
         if (!response.ok) {
             message.textContent = "Could not load quizzes.";
             return;
@@ -74,9 +119,21 @@ async function loadQuizzes() {
 
         const quizzes = await response.json();
         message.textContent = "";
+        quizList.innerHTML = "";
+
+        if (!selectedCategory && !selectedDifficulty) {
+            populateCategories(quizzes);
+        }
+
+        const hasActiveFilters = Boolean(selectedCategory || selectedDifficulty);
 
         if (quizzes.length === 0) {
-            message.textContent = "No quizzes yet.";
+            if (hasActiveFilters && noResults) {
+                noResults.hidden = false;
+            } else {
+                message.textContent = "No quizzes yet.";
+            }
+            return;
         }
 
         quizzes.forEach(showQuiz);

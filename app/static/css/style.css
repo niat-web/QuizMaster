@@ -202,3 +202,14 @@ td {
     margin: 16px 0 24px;
 }
 
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.filters select {
+    max-width: 200px;
+    margin: 0;
+}
