@@ -99,7 +99,20 @@ async function submitQuiz() {
     });
     const result = await response.json();
     if (!response.ok) {
-        message.textContent = result.error;
+        if (response.status === 429) {
+            const retryAfter = response.headers.get("Retry-After");
+            const waitTime = Number(retryAfter);
+
+            if (Number.isFinite(waitTime) && waitTime > 0) {
+                message.textContent =
+                    `Too many submissions. Please try again in ${waitTime} seconds.`;
+            } else {
+                message.textContent = result.error;
+            }
+        } else {
+            message.textContent = result.error;
+        }
+
         return;
     }
     result.player_name = playerName;
