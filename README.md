@@ -89,6 +89,19 @@ You can configure optional environment variables by creating a .env file based o
 FLASK_DEBUG: Set to 1 or true to enable Flask debug mode during development. It is turned off (0) by default.
 
 
+## Production Deployment
+
+Ready to deploy QuizMaster in a production environment?
+
+Check out the [Production Deployment Guide](docs/deployment.md) for detailed instructions covering:
+
+- Production WSGI server setup using Gunicorn
+- Environment variable configuration
+- MySQL database setup
+- Security best practices
+- Production deployment troubleshooting
+
+
 ## API endpoints
 
 All endpoints are under `/api` and use JSON.
