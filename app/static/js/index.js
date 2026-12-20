@@ -113,6 +113,7 @@ async function loadQuizzes() {
     try {
         const response = await fetch(url);
         if (!response.ok) {
+            quizList.innerHTML = "";
             message.textContent = "Could not load quizzes.";
             return;
         }
@@ -139,7 +140,9 @@ async function loadQuizzes() {
         quizzes.forEach(showQuiz);
         filterQuizzes();
     } catch (error) {
+        quizList.innerHTML = "";
         message.textContent = "Could not load quizzes.";
+
     }
 }
 

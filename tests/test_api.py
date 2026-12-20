@@ -125,6 +125,19 @@ def test_filter_quizzes_no_matching_results(client):
     assert response_combined.get_json() == []
 
 
+def test_filter_quizzes_invalid_difficulty(client):
+    create_quiz(client, "Physics Quiz", "medium", "Science")
+
+    response = client.get("/api/quizzes?difficulty=invalid")
+    assert response.status_code == 200
+    assert response.get_json() == []
+
+    response_combined = client.get("/api/quizzes?category=NonExistent&difficulty=invalid")
+    assert response_combined.status_code == 200
+    assert response_combined.get_json() == []
+
+
+
 def test_get_quiz_not_found(client):
     response = client.get("/api/quizzes/999")
     assert response.status_code == 404
