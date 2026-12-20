@@ -4,6 +4,17 @@
 {% block content %}
 <h1>Choose a quiz</h1>
 <p id="message"></p>
+<div class="filters">
+    <select id="category-filter" aria-label="Filter by category">
+        <option value="">All categories</option>
+    </select>
+    <select id="difficulty-filter" aria-label="Filter by difficulty">
+        <option value="">All difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+    </select>
+</div>
 <input id="search-input" type="text" placeholder="Search quizzes by title..." aria-label="Search quizzes">
 <p id="no-results" hidden>No quizzes found.</p>
 <div id="quiz-list" class="quiz-grid"></div>
