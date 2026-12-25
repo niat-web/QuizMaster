@@ -77,9 +77,36 @@ If `DATABASE_URL` is not set, SQLite is used.
 
 ## Running tests
 
+
+## Running tests
+
 ```
 pytest
 ```
+
+By default the tests use an in-memory SQLite database, so your real data is not touched.
+
+### Running tests against MySQL
+
+Create a separate empty database, for example `quizmaster_test`. The tests **drop all tables**, so never point them at real data.
+
+On Windows (PowerShell):
+
+```powershell
+pip install pymysql cryptography
+$env:DATABASE_URL="mysql+pymysql://username:password@127.0.0.1:3306/quizmaster_test"
+pytest
+Remove-Item Env:DATABASE_URL
+```
+
+On macOS or Linux:
+
+```bash
+pip install pymysql cryptography
+DATABASE_URL="mysql+pymysql://username:password@127.0.0.1:3306/quizmaster_test" pytest
+```
+
+
 
 The tests use an in-memory SQLite database, so your real data is not touched.
 
@@ -165,3 +192,4 @@ MIT. See the [LICENSE](LICENSE) file.
 ![Result page](docs/screenshots/result.jpg)
 
 ![Leaderboard](docs/screenshots/leaderboard.jpg)
+
