@@ -288,7 +288,7 @@ def stats():
             "quiz_id": quiz_id,
             "title": title,
             "attempts": int(attempts),
-            "average_score": round(avg_score or 0, 2),
+                        "average_score": round(float(avg_score or 0), 2),
         })
 
     return jsonify({
