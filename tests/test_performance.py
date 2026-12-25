@@ -139,6 +139,9 @@ def test_stats_counts_orphan_attempts(app, client):
     })
 
     with app.app_context():
+        is_mysql = db.engine.dialect.name == "mysql"
+        if is_mysql:
+            db.session.execute(db.text("SET FOREIGN_KEY_CHECKS=0"))
         orphan = Attempt(
             quiz_id=9999,
             player_name="Orphan",
@@ -147,6 +150,9 @@ def test_stats_counts_orphan_attempts(app, client):
             time_taken_seconds=5,
         )
         db.session.add(orphan)
+        db.session.flush()
+        if is_mysql:
+            db.session.execute(db.text("SET FOREIGN_KEY_CHECKS=1"))
         db.session.commit()
 
     res = client.get("/api/stats")
