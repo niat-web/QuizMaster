@@ -16,3 +16,30 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         run: pytest
+
+  test-mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4                    
+        env:
+          MYSQL_ROOT_PASSWORD: testpass
+          MYSQL_DATABASE: quizmaster_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ptestpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pymysql cryptography
+      - name: Run tests on MySQL
+        run: pytest
+        env:
+          DATABASE_URL: mysql+pymysql://root:testpass@127.0.0.1:3306/quizmaster_test
