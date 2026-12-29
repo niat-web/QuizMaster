@@ -186,6 +186,20 @@ def add_question(quiz_id):
     return jsonify(question.to_dict()), 201
 
 
+def score_answers(quiz, answers):
+    score = 0
+    answers = answers or {}
+    for question in quiz.questions:
+        submitted_answer = answers.get(str(question.id))
+        valid_options = OPTIONS.get(question.question_type, [])
+
+        if (
+            submitted_answer in valid_options
+            and submitted_answer == question.correct_option
+        ):
+            score += 1
+    return score
+
 @api.route("/quizzes/<int:quiz_id>/submit", methods=["POST"])
 @limiter.limit(lambda: current_app.config["SUBMIT_RATE_LIMIT"])
 def submit_quiz(quiz_id):
@@ -208,18 +222,9 @@ def submit_quiz(quiz_id):
     if isinstance(time_taken, bool) or not isinstance(time_taken, int) or time_taken < 0:
         return error("time_taken_seconds must be a positive number", 400)
 
-       # Answers are keyed by question id; unanswered questions count as wrong.
+    # Answers are keyed by question id; unanswered questions count as wrong.
     # Only valid options for each question type can receive credit.
-    score = 0
-    for question in quiz.questions:
-        submitted_answer = answers.get(str(question.id))
-        valid_options = OPTIONS.get(question.question_type, [])
-
-        if (
-            submitted_answer in valid_options
-            and submitted_answer == question.correct_option
-        ):
-            score += 1
+    score = score_answers(quiz, answers)
     total = len(quiz.questions)
 
     attempt = Attempt(
