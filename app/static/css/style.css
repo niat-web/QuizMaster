@@ -109,6 +109,13 @@ main {
     border-color: #2c5282;
 }
 
+.option:hover,
+.option:has(input:checked),
+#search-input:focus 
+{border-color: #4338ca;
+    
+}
+
 button,
 .button {
     display: inline-block;
@@ -202,3 +209,18 @@ td {
     margin: 16px 0 24px;
 }
 
+button:hover:not(:disabled),
+.button:hover {
+    background: #2a4365;
+}
+
+.option:hover {
+    border-color: #2c5282;
+}
+
+button:focus-visible,
+.button:focus-visible,
+.option:has(input:focus-visible) {
+    outline: 3px solid #2c5282;
+    outline-offset: 2px;
+}
