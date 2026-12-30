@@ -128,7 +128,10 @@ editing the route by setting `SUBMIT_RATE_LIMIT`, for example:
 ```
 SUBMIT_RATE_LIMIT=20 per minute
 ```
+Example response:
 
+- Header: `Retry-After: 60`
+- Body: `{"error": "Rate limit exceeded"}`
 ## Troubleshooting
 
 **Port 5000 is already in use**
