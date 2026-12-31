@@ -9,6 +9,14 @@ const submitButton = document.getElementById("submit-button");
 
 let quiz = null;
 let playerName = "";
+const playerNameInput = document.getElementById("player-name");
+
+try {
+    playerName = localStorage.getItem("quizmaster_player_name") || "";
+    playerNameInput.value = playerName;
+} catch (error) {
+    // Continue normally if localStorage is unavailable.
+}
 let currentIndex = 0;
 let startTime = 0;
 const answers = {};
@@ -115,6 +123,11 @@ startForm.addEventListener("submit", function (event) {
         message.textContent = "Please enter your name.";
         return;
     }
+    try {
+    localStorage.setItem("quizmaster_player_name", playerName);
+    } catch (error) {
+    // Continue normally if localStorage is unavailable.
+   }
     message.textContent = "";
     startForm.hidden = true;
     questionBox.hidden = false;
