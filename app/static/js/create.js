@@ -1,7 +1,19 @@
+
 const message = document.getElementById("message");
 const quizForm = document.getElementById("quiz-form");
 const questionForm = document.getElementById("question-form");
 const questionCount = document.getElementById("question-count");
+
+const questionType = document.getElementById("question-type");
+const correctOption = document.getElementById("correct-option");
+
+const optionA = document.getElementById("option-a");
+const optionB = document.getElementById("option-b");
+const optionC = document.getElementById("option-c");
+const optionD = document.getElementById("option-d");
+
+const mcqOptions = document.getElementById("mcq-options");
+const trueFalseOptions = document.getElementById("true-false-options");
 
 let quizId = null;
 let added = 0;
@@ -12,16 +24,67 @@ async function postJson(url, data) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
+
     const result = await response.json();
+
     if (!response.ok) {
         throw new Error(result.error || "Request failed");
     }
+
     return result;
 }
 
+// Show the correct fields according to the selected question type.
+function updateQuestionTypeUI() {
+    const isTrueFalse = questionType.value === "true_false";
+
+    // Show only the relevant options section.
+    mcqOptions.hidden = isTrueFalse;
+    trueFalseOptions.hidden = !isTrueFalse;
+
+    if (isTrueFalse) {
+        // True/False values are stored in Option A and B.
+        optionA.value = "True";
+        optionB.value = "False";
+
+        // Only A and B can be correct.
+        correctOption.innerHTML = `
+            <option value="A">A (True)</option>
+            <option value="B">B (False)</option>
+        `;
+
+        optionA.required = false;
+        optionB.required = false;
+        optionC.required = false;
+        optionD.required = false;
+
+    } else {
+        // Restore multiple-choice options.
+        correctOption.innerHTML = `
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+        `;
+
+        if (optionA.value === "True") optionA.value = "";
+        if (optionB.value === "False") optionB.value = "";
+
+        optionA.required = true;
+        optionB.required = true;
+        optionC.required = true;
+        optionD.required = true;
+    }
+}
+
+// Update the form whenever the question type changes.
+questionType.addEventListener("change", updateQuestionTypeUI);
+
+// Create a quiz.
 quizForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
+
     try {
         const quiz = await postJson("/api/quizzes", {
             title: document.getElementById("quiz-title").value,
@@ -29,31 +92,59 @@ quizForm.addEventListener("submit", async (event) => {
             category: document.getElementById("quiz-category").value,
             difficulty: document.getElementById("quiz-difficulty").value,
         });
+
         quizId = quiz.id;
+
         quizForm.hidden = true;
         questionForm.hidden = false;
+
+        updateQuestionTypeUI();
+
         message.textContent = "Quiz created. Now add questions.";
     } catch (err) {
         message.textContent = err.message;
     }
 });
 
+// Add a question to the quiz.
 questionForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
+
+    const selectedType = questionType.value;
+
+    const questionData = {
+        text: document.getElementById("question-text").value,
+        question_type: selectedType,
+        option_a: optionA.value,
+        option_b: optionB.value,
+        correct_option: correctOption.value,
+    };
+
+    // Send C and D only for multiple-choice questions.
+    if (selectedType === "multiple_choice") {
+        questionData.option_c = optionC.value;
+        questionData.option_d = optionD.value;
+    }
+
     try {
-        await postJson("/api/quizzes/" + quizId + "/questions", {
-            text: document.getElementById("question-text").value,
-            option_a: document.getElementById("option-a").value,
-            option_b: document.getElementById("option-b").value,
-            option_c: document.getElementById("option-c").value,
-            option_d: document.getElementById("option-d").value,
-            correct_option: document.getElementById("correct-option").value,
-        });
+        await postJson(
+            "/api/quizzes/" + quizId + "/questions",
+            questionData
+        );
+
         added += 1;
         questionCount.textContent = added + " question(s) added.";
+
         questionForm.reset();
+
+        // Restore the form according to its reset question type.
+        updateQuestionTypeUI();
+
     } catch (err) {
         message.textContent = err.message;
     }
 });
+
+// Set the correct fields when the page loads.
+updateQuestionTypeUI();
