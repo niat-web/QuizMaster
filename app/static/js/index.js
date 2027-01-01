@@ -12,7 +12,6 @@ function addLine(parent, tag, text, className) {
     }
     parent.appendChild(element);
 }
-
 function showQuiz(quiz) {
     const card = document.createElement("div");
     card.className = "card";
@@ -22,14 +21,16 @@ function showQuiz(quiz) {
     addLine(card, "p", "Category: " + quiz.category);
     addLine(card, "p", "Difficulty: " + quiz.difficulty);
     addLine(card, "p", "Questions: " + quiz.question_count);
-
     const link = document.createElement("a");
-    link.className = "button";
-    link.href = "/quiz/" + quiz.id;
-    link.textContent = "Open quiz";
-    card.appendChild(link);
-    quizList.appendChild(card);
-}
+  link.className = "button";
+  link.href = "/quiz/" + quiz.id;
+  link.textContent = "Open quiz";
+  const title = typeof quiz.title === "string" ? quiz.title.trim() : "";
+  link.setAttribute("aria-label", title ? `Open quiz: ${title}` : "Open quiz");
+  card.appendChild(link);
+  quizList.appendChild(card);}
+
+
 
 function filterQuizzes() {
     if (!searchInput) {
