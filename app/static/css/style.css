@@ -202,3 +202,53 @@ td {
     margin: 16px 0 24px;
 }
 
+/* Footer */
+.site-footer {
+    background: #2c5282;
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+    margin-top: 30px;
+}
+
+.site-footer p {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: #f6ad55;
+    text-decoration: underline;
+}
+
+.footer-links a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+    .site-footer {
+        padding: 20px 12px;
+    }
+
+    .footer-links {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
