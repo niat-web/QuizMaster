@@ -105,7 +105,7 @@ async function submitQuiz() {
         });
         const result = await response.json();
         if (!response.ok) {
-            message.textContent = result.error || "Failed to submit quiz. Please try again.";
+            message.textContent = "Could not confirm your submission. Check the leaderboard in a new tab before retrying.";
             submitButton.disabled = false;
             return;
         }
